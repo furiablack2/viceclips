@@ -47,6 +47,7 @@ footer button{color:var(--mute);font-size:13px}
 .act{width:100%;border-radius:24px;padding:11px;font-weight:700;background:var(--pink);color:#fff}.act.alt{background:var(--panel)}
 .bio{margin:12px 0;overflow-wrap:anywhere}
 .tabs{display:flex;border-bottom:1px solid #ffffff22}.tabs button{flex:1;padding:10px;color:var(--mute)}.tabs button.on{color:var(--ink);border-bottom:2px solid var(--ink)}
+.cell{position:relative}.cell .thumb{display:block;width:100%}.del{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:#000c}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:2px}
 .thumb{position:relative;aspect-ratio:3/4;background:linear-gradient(#2a0f4a,#ff3e9a);overflow:hidden;font-size:34px}
 .thumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}.thumb small{position:absolute;left:4px;right:4px;bottom:4px;font-size:11px;text-align:left;text-shadow:0 1px 3px #000}
@@ -127,8 +128,10 @@ function card(v){
  btn("com","💬","Comentar",()=>{current=v.id;$("cmsg").textContent="";renderComs();open_("cm")});
  btn("save","🔖","Guardar",()=>toggle("saves",v.id));
  btn("shr","↗","Enviar",()=>{sharing=v;$("slink").value=location.origin+location.pathname+"#"+v.id;$("smsg").textContent="";open_("sh")});
+ btn("rm","🗑️","Borrar",()=>remove(v));
  c.append(m,i,s);io.observe(c);return c}
 function paint(){nodes.forEach((c,id)=>{const v=videos.find(x=>x.id===id),p=profs[v.user_id];
+ const can=admin||v.user_id===me?.id;c.querySelector(".rm").hidden=c.querySelector(".rmn").hidden=!can;
  c.querySelector(".who").textContent=p?"@"+p.nick:"@fan";c.querySelector(".prof").textContent=p?.av||"👤";
  c.querySelector(".liken").textContent=likes.filter(l=>l.video_id===id).length;
  c.querySelector(".comn").textContent=coms.filter(l=>l.video_id===id).length;
@@ -170,7 +173,8 @@ function showProfile(){
  const tb=el("div","tabs");tabs.forEach(([k,t])=>{const b=el("button",tab===k?"on":"",t);b.onclick=()=>{tab=k;showProfile()};tb.append(b)});
  const ids=(tab==="l"?likes.filter(l=>l.user_id===shown):saves).map(l=>l.video_id),list=tab==="v"?up:videos.filter(v=>ids.includes(v.id));
  const g=el("div","grid");list.forEach(v=>{const b=el("button","thumb"),m=el("video");m.muted=m.playsInline=true;m.preload="metadata";m.src=v.url+"#t=0.1";b.append(m,el("small","",(v.approved?"👁 "+(v.views||0):"⏳ Pendiente")+" · "+v.title));
-  b.onclick=()=>{if(!v.approved)return;close_();$("cats").children[0].click();nodes.get(v.id)?.scrollIntoView()};g.append(b)});
+  b.onclick=()=>{if(!v.approved)return;close_();$("cats").children[0].click();nodes.get(v.id)?.scrollIntoView()};
+  const cell=el("div","cell");cell.append(b);if(mine||admin){const k=el("button","del","🗑️");k.setAttribute("aria-label","Borrar vídeo: "+v.title);k.onclick=()=>remove(v);cell.append(k)}g.append(cell)});
  box.append(tb,g);if(!list.length)box.append(el("div","empty","Aún no hay vídeos aquí."))}
 function openProfile(id){shown=id;tab="v";const mine=id===me?.id,p=profs[id];
  $("out").hidden=!mine;$("pform").hidden=!(mine&&!p);$("pmsg").textContent="";
@@ -189,7 +193,13 @@ $("form").onsubmit=async e=>{e.preventDefault();if(!need())return;const f=$("fil
  if(r.error)m.textContent="No se pudo subir. Si tienes 5 vídeos pendientes, espera a que se revisen.";
  else{e.target.reset();m.textContent=admin?"Publicado ✅":"Enviado ✅ Se verá cuando se apruebe.";await load()}
  b.disabled=false};
-async function remove(v){if((await sb.from("videos").delete().eq("id",v.id)).error)return;await sb.storage.from("videos").remove([v.path]);await load();showPending()}
+async function remove(v){
+ if(!confirm("¿Borrar «"+v.title+"»? No se puede deshacer."))return;
+ const r=await sb.from("videos").delete().eq("id",v.id).select();
+ if(r.error||!r.data.length){alert("No se pudo borrar el vídeo.");return}
+ await sb.storage.from("videos").remove([v.path]);
+ videos=videos.filter(x=>x.id!==v.id);render();showPending();
+ if($("pr").classList.contains("open"))showProfile()}
 function showPending(){const list=videos.filter(v=>!v.approved);
  $("pend").replaceChildren(...list.map(v=>{const d=el("div","pend"),m=el("video");m.src=v.url;m.controls=true;m.playsInline=true;
   const ok=el("button","go","✅ Aprobar (es GTA 6)"),no=el("button","go alt","❌ Rechazar y borrar");
