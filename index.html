@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ViceClips · Solo GTA 6</title>
+<style>
+:root{--bg:#0d0714;--panel:#1b1027;--ink:#fff6fb;--mute:#b9a8c9;--pink:#ff3e9a;--orange:#ff9d4a;--cyan:#38e1d6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+header{padding:10px 14px 6px}
+h1{font-size:22px;font-weight:900;font-style:italic;background:linear-gradient(90deg,var(--pink),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;padding-right:4px}
+header small{color:var(--mute);margin-left:6px}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px}
+nav button{white-space:nowrap;padding:5px 12px;border-radius:20px;background:var(--panel);color:var(--mute);font-size:13px}
+nav button.on{background:var(--pink);color:#fff}
+#feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.clip{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:#000;border-radius:14px}
+.clip video{width:100%;height:100%;object-fit:contain}
+.demo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:90px;background:linear-gradient(180deg,#2a0f4a,#ff3e9a 62%,#ff9d4a 74%,#120a1e 74.5%)}
+.info{position:absolute;left:12px;right:70px;bottom:14px;text-shadow:0 1px 4px #000;pointer-events:none}
+.info b{display:block;font-size:16px}.info span{color:var(--cyan);font-size:13px}
+.tag{display:inline-block;background:#000a;border-radius:6px;padding:1px 7px;margin-bottom:5px;font-size:11px}
+.side{position:absolute;right:8px;bottom:14px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.side button{width:48px;height:48px;border-radius:50%;background:#000a;font-size:22px}
+.side small{display:block;text-align:center;font-size:12px;margin-top:-10px;text-shadow:0 1px 3px #000}
+.side .prof{background:var(--panel);border:2px solid #fff;font-size:24px}.side .saved{background:var(--orange)}.side .liked{background:var(--pink)}
+.empty{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);padding:30px}
+footer{display:flex;justify-content:space-around;align-items:center;padding:8px}
+footer button{color:var(--mute);font-size:13px}
+#add{background:linear-gradient(90deg,var(--cyan),var(--pink));color:#fff;font-size:24px;border-radius:10px;padding:0 18px}
+.sheet{position:fixed;inset:auto 0 0 0;max-width:480px;margin:auto;max-height:75%;overflow:auto;background:var(--panel);border-radius:18px 18px 0 0;padding:16px;display:none;z-index:5}
+.sheet.open{display:block}
+.sheet h2{font-size:17px;display:flex;justify-content:space-between;margin-bottom:10px}
+.sheet input,.sheet select{width:100%;background:var(--bg);border:1px solid #45305c;border-radius:10px;padding:10px;margin-bottom:8px}
+.go{width:100%;background:var(--pink);color:#fff;border-radius:10px;padding:11px;font-weight:700}
+.av{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.av button{font-size:24px;width:42px;height:42px;border-radius:50%;background:var(--bg)}.av button.on{outline:2px solid var(--pink)}
+#pr{inset:0;max-height:none;height:100%;border-radius:0;background:var(--bg);z-index:6}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:8px 0}.top h3{font-size:30px;overflow-wrap:anywhere}.top p{color:var(--mute)}
+.pic{width:92px;height:92px;flex:none;border-radius:50%;background:var(--panel);border:2px solid var(--pink);font-size:50px;display:flex;align-items:center;justify-content:center}
+.stats{display:flex;gap:30px;margin:10px 0}.stats b{display:block;font-size:19px}.stats span{color:var(--mute);font-size:13px}
+.act{width:100%;border-radius:24px;padding:11px;font-weight:700;background:var(--pink);color:#fff}.act.alt{background:var(--panel)}
+.bio{margin:12px 0;overflow-wrap:anywhere}
+.tabs{display:flex;border-bottom:1px solid #ffffff22}.tabs button{flex:1;padding:10px;color:var(--mute)}.tabs button.on{color:var(--ink);border-bottom:2px solid var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:2px}
+.thumb{position:relative;aspect-ratio:3/4;background:linear-gradient(#2a0f4a,#ff3e9a);overflow:hidden;font-size:34px}
+.thumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}.thumb small{position:absolute;left:4px;right:4px;bottom:4px;font-size:11px;text-align:left;text-shadow:0 1px 3px #000}
+.info .who{pointer-events:auto;font-weight:700;color:var(--orange);text-shadow:inherit;padding:0 0 3px;display:block}
+.com{padding:7px 0;border-bottom:1px solid #ffffff14;overflow-wrap:anywhere}.com b{color:var(--cyan);font-size:13px;display:block}
+#msg{color:var(--orange);font-size:13px;margin-top:8px}
+
+.sheet form .go+.go,.go.alt{margin-top:8px;background:var(--bg)}
+.pend{padding:10px 0;border-bottom:1px solid #ffffff22}.pend video{width:100%;max-height:300px;background:#000;border-radius:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>ViceClips</h1><small>solo GTA 6 · web de fans, no oficial</small><nav id="cats"></nav></header>
+<main id="feed" tabindex="0"></main>
+<footer><button id="home">🏠 Inicio</button><button id="add" aria-label="Subir vídeo">＋</button><button id="meb">👤 Perfil</button><button id="modb" hidden>🛡 Revisar</button><button id="snd">🔇 Sonido</button></footer>
+</div>
+<div class="sheet" id="au"><h2>Entrar<button data-x>✕</button></h2>
+<form id="aform"><input id="email" type="email" placeholder="Correo" autocomplete="email" required>
+<input id="pass" type="password" placeholder="Contraseña (mínimo 8)" autocomplete="current-password" minlength="8" required>
+<button class="go" value="in">Iniciar sesión</button><button class="go" value="up">Crear cuenta</button></form><div id="amsg" class="msg"></div></div>
+<div class="sheet" id="up"><h2>Subir clip de GTA 6<button data-x>✕</button></h2>
+<form id="form"><input type="file" id="file" accept="video/mp4,video/webm" required>
+<input id="title" placeholder="Título" maxlength="90" required>
+<input id="tags" placeholder="#GTA6 #GTA6Secretos" maxlength="150">
+<select id="cat"></select><button class="go">Enviar a revisión</button></form><div id="umsg" class="msg">Solo GTA 6. El vídeo se ve cuando un moderador lo aprueba.</div></div>
+<div class="sheet" id="pr"><h2><button data-x aria-label="Volver">←</button><span id="ptitle">Perfil</span><button id="out" hidden>Salir</button></h2>
+<div id="pview"></div>
+<form id="pform" hidden><div class="av" id="avs"></div>
+<input id="nick" placeholder="Apodo (letras, números, _ o .)" pattern="[A-Za-z0-9_.]{3,24}" maxlength="24" required>
+<input id="bio" placeholder="Biografía" maxlength="120"><button class="go">Guardar perfil</button></form><div id="pmsg" class="msg"></div></div>
+<div class="sheet" id="cm"><h2>Comentarios<button data-x>✕</button></h2><div id="list"></div>
+<form id="cform"><input id="ctext" placeholder="Escribe un comentario" maxlength="200" required><button class="go">Enviar</button></form><div id="cmsg" class="msg"></div></div>
+<div class="sheet" id="sh"><h2>Compartir<button data-x>✕</button></h2><input id="slink" readonly aria-label="Enlace"><button class="go" id="copy">Copiar enlace</button><button class="go alt" id="dl">⬇ Descargar vídeo</button><div id="smsg" class="msg"></div></div>
+<div class="sheet" id="md"><h2>Pendientes de revisar<button data-x>✕</button></h2><div id="pend"></div></div>
+<style>.msg{color:var(--orange);font-size:13px;margin-top:8px}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient("https://awyywhpybjuuzikbyshs.supabase.co","sb_publishable_8Y44qK9iBkvDWZHvOr8zEg_UixoOxZ4");
+const $=i=>document.getElementById(i),CATS=["Para ti","Secretos","Coches","Dinero","Trucos","Ubicaciones"],AVS=["🌴","🏎️","🐊","🚁","💰","🕶️","🛥️","🌆"];
+let me=null,admin=false,videos=[],likes=[],saves=[],coms=[],follows=[],profs={},cat="Para ti",muted=true,shown,current,sharing,tab="v",avatar="🌴",linked=location.hash.slice(1);
+const nodes=new Map();
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function open_(id){document.querySelectorAll(".sheet").forEach(x=>x.classList.remove("open"));$(id).classList.add("open")}
+function close_(){document.querySelectorAll(".sheet").forEach(x=>x.classList.remove("open"))}
+function need(){if(!me){$("amsg").textContent="Inicia sesión o crea tu cuenta para participar.";open_("au");return false}
+ if(!profs[me.id]){openProfile(me.id);$("pmsg").textContent="Primero crea tu perfil.";return false}return true}
+async function load(){
+ const q=await Promise.all([sb.from("videos").select("*").order("created_at",{ascending:false}),sb.from("likes").select("*"),sb.from("comments").select("*").order("id"),sb.from("follows").select("*"),sb.from("profiles").select("*"),me?sb.from("saves").select("*"):{data:[]}]);
+ if(q[0].error){$("feed").replaceChildren(el("div","empty","No se pudo conectar. Recarga la página."));return}
+ let all;[all,likes,coms,follows,all.p,saves]=q.map(r=>r.data||[]);
+ profs=Object.fromEntries(all.p.map(p=>[p.id,p]));
+ const paths=all.map(v=>v.path),signed=paths.length?(await sb.storage.from("videos").createSignedUrls(paths,3600)).data||[]:[];
+ all.forEach((v,i)=>v.url=signed[i]?.signedUrl);
+ videos=all;admin=me?!!(await sb.rpc("am_admin")).data:false;$("modb").hidden=!admin;
+ render();if(linked&&nodes.has(linked)){nodes.get(linked).scrollIntoView();linked=""}}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector("video");if(!v)return;if(e.intersectionRatio>.6){v.muted=muted;v.play().catch(()=>{})}else v.pause()}),{threshold:[0,.6,1]});
+function card(v){
+ const c=el("section","clip"),m=el("video");m.src=v.url;m.loop=m.playsInline=true;m.muted=muted;m.preload="metadata";m.onclick=()=>m.paused?m.play():m.pause();
+ const i=el("div","info"),w=el("button","who");w.onclick=()=>openProfile(v.user_id);i.append(w,el("div","tag",v.cat),el("b","",v.title),el("span","",v.tags));
+ const s=el("div","side"),pf=el("button","prof");pf.onclick=w.onclick;pf.setAttribute("aria-label","Ver perfil");s.append(pf);
+ const btn=(k,ic,label,fn)=>{const b=el("button",k,ic);b.setAttribute("aria-label",label);b.onclick=fn;s.append(b,el("small",k+"n",label))};
+ btn("like","❤️","Me gusta",()=>toggle("likes",v.id));
+ btn("com","💬","Comentar",()=>{current=v.id;$("cmsg").textContent="";renderComs();open_("cm")});
+ btn("save","🔖","Guardar",()=>toggle("saves",v.id));
+ btn("shr","↗","Enviar",()=>{sharing=v;$("slink").value=location.origin+location.pathname+"#"+v.id;$("smsg").textContent="";open_("sh")});
+ c.append(m,i,s);io.observe(c);return c}
+function paint(){nodes.forEach((c,id)=>{const v=videos.find(x=>x.id===id),p=profs[v.user_id];
+ c.querySelector(".who").textContent=p?"@"+p.nick:"@fan";c.querySelector(".prof").textContent=p?.av||"👤";
+ c.querySelector(".liken").textContent=likes.filter(l=>l.video_id===id).length;
+ c.querySelector(".comn").textContent=coms.filter(l=>l.video_id===id).length;
+ c.querySelector(".like").classList.toggle("liked",likes.some(l=>l.video_id===id&&l.user_id===me?.id));
+ c.querySelector(".save").classList.toggle("saved",saves.some(l=>l.video_id===id))})}
+function render(){
+ const show=videos.filter(v=>v.approved&&(cat==="Para ti"||v.cat===cat)),f=$("feed");
+ nodes.forEach((n,id)=>{if(!show.some(v=>v.id===id)){io.unobserve(n);n.remove();nodes.delete(id)}});
+ f.querySelector(".empty")?.remove();
+ show.forEach((v,k)=>{let n=nodes.get(v.id);if(!n){n=card(v);nodes.set(v.id,n)}if(f.children[k]!==n)f.insertBefore(n,f.children[k]||null)});
+ if(!show.length)f.append(el("div","empty","Todavía no hay clips aquí. ¡Sube el primero con ＋!"));
+ paint()}
+async function toggle(table,id){
+ if(!need())return;const list=table==="likes"?likes:saves,i=list.findIndex(l=>l.video_id===id&&l.user_id===me.id);
+ const r=i<0?await sb.from(table).insert({video_id:id}):await sb.from(table).delete().match({video_id:id,user_id:me.id});
+ if(r.error)return;if(i<0)list.push({video_id:id,user_id:me.id});else list.splice(i,1);paint()}
+function renderComs(){
+ const items=coms.filter(c=>c.video_id===current);
+ $("list").replaceChildren(...items.map(x=>{const d=el("div","com"),b=el("b","",(profs[x.user_id]?.av||"")+" @"+(profs[x.user_id]?.nick||"fan"));b.onclick=()=>openProfile(x.user_id);d.append(b,el("span","",x.body));
+  if(admin||x.user_id===me?.id){const k=el("button",""," 🗑️");k.onclick=async()=>{if(!(await sb.from("comments").delete().eq("id",x.id)).error){coms=coms.filter(c=>c!==x);renderComs();paint()}};d.append(k)}return d}));
+ if(!items.length)$("list").append(el("div","com","Sé el primero en comentar."))}
+$("cform").onsubmit=async e=>{e.preventDefault();if(!need())return;
+ const r=await sb.from("comments").insert({video_id:current,body:$("ctext").value.trim()}).select().single();
+ if(r.error){$("cmsg").textContent="No se pudo enviar.";return}coms.push(r.data);$("ctext").value="";renderComs();paint()};
+function pick(a){avatar=a;[...$("avs").children].forEach(b=>b.classList.toggle("on",b.textContent===a))}
+function showProfile(){
+ const p=profs[shown],mine=shown===me?.id,box=$("pview");box.replaceChildren();
+ const up=videos.filter(v=>v.user_id===shown);
+ const top=el("div","top"),who=el("div");who.append(el("h3","",p?p.nick:"Sin perfil"),el("p","",p?"@"+p.nick:""));top.append(who,el("div","pic",p?.av||"👤"));
+ const st=el("div","stats");
+ for(const[n,t]of[[follows.filter(f=>f.follower_id===shown).length,"Siguiendo"],[follows.filter(f=>f.following_id===shown).length,"Seguidores"],[likes.filter(l=>up.some(v=>v.id===l.video_id)).length,"Me gusta"]]){const d=el("div");d.append(el("b","",n),el("span","",t));st.append(d)}
+ const on=follows.some(f=>f.follower_id===me?.id&&f.following_id===shown);
+ const a=el("button","act"+(mine||on?" alt":""),mine?(p?"Editar perfil":"Crear perfil"):on?"Siguiendo ✓":"Seguir");
+ a.onclick=async()=>{if(mine){$("pform").hidden=!$("pform").hidden;return}if(!need())return;
+  const row={follower_id:me.id,following_id:shown},r=on?await sb.from("follows").delete().match(row):await sb.from("follows").insert(row);
+  if(r.error)return;if(on)follows=follows.filter(f=>!(f.follower_id===me.id&&f.following_id===row.following_id));else follows.push(row);showProfile()};
+ box.append(top,st,a,el("div","bio",p?.bio||""));
+ const tabs=[["v","▦ Vídeos"],["l","♥ Le gustan"]];if(mine)tabs.push(["s","🔖 Guardados"]);
+ const tb=el("div","tabs");tabs.forEach(([k,t])=>{const b=el("button",tab===k?"on":"",t);b.onclick=()=>{tab=k;showProfile()};tb.append(b)});
+ const ids=(tab==="l"?likes.filter(l=>l.user_id===shown):saves).map(l=>l.video_id),list=tab==="v"?up:videos.filter(v=>ids.includes(v.id));
+ const g=el("div","grid");list.forEach(v=>{const b=el("button","thumb"),m=el("video");m.muted=m.playsInline=true;m.preload="metadata";m.src=v.url+"#t=0.1";b.append(m,el("small","",(v.approved?"":"⏳ ")+v.title));
+  b.onclick=()=>{if(!v.approved)return;close_();$("cats").children[0].click();nodes.get(v.id)?.scrollIntoView()};g.append(b)});
+ box.append(tb,g);if(!list.length)box.append(el("div","empty","Aún no hay vídeos aquí."))}
+function openProfile(id){shown=id;tab="v";const mine=id===me?.id,p=profs[id];
+ $("out").hidden=!mine;$("pform").hidden=!(mine&&!p);$("pmsg").textContent="";
+ if(mine){$("nick").value=p?.nick||"";$("bio").value=p?.bio||"";pick(p?.av||"🌴")}
+ showProfile();open_("pr")}
+$("pform").onsubmit=async e=>{e.preventDefault();const row={id:me.id,nick:$("nick").value.trim(),bio:$("bio").value.trim(),av:avatar};
+ const r=await sb.from("profiles").upsert(row);
+ if(r.error){$("pmsg").textContent=r.error.code==="23505"?"Ese apodo ya está en uso.":"No se pudo guardar.";return}
+ profs[me.id]=row;$("pform").hidden=true;$("pmsg").textContent="Perfil guardado ✅";showProfile();paint()};
+$("form").onsubmit=async e=>{e.preventDefault();if(!need())return;const f=$("file").files[0],m=$("umsg"),b=e.target.querySelector(".go");
+ if(!["video/mp4","video/webm"].includes(f.type)||f.size>52428800){m.textContent="Usa un MP4 o WebM de 50 MB como máximo.";return}
+ b.disabled=true;m.textContent="Subiendo…";
+ const path=me.id+"/"+crypto.randomUUID()+(f.type==="video/webm"?".webm":".mp4");
+ let r=await sb.storage.from("videos").upload(path,f);
+ if(!r.error){r=await sb.from("videos").insert({path,title:$("title").value.trim(),tags:$("tags").value.trim(),cat:$("cat").value,approved:admin});if(r.error)await sb.storage.from("videos").remove([path])}
+ if(r.error)m.textContent="No se pudo subir. Si tienes 5 vídeos pendientes, espera a que se revisen.";
+ else{e.target.reset();m.textContent=admin?"Publicado ✅":"Enviado ✅ Se verá cuando se apruebe.";await load()}
+ b.disabled=false};
+async function remove(v){if((await sb.from("videos").delete().eq("id",v.id)).error)return;await sb.storage.from("videos").remove([v.path]);await load();showPending()}
+function showPending(){const list=videos.filter(v=>!v.approved);
+ $("pend").replaceChildren(...list.map(v=>{const d=el("div","pend"),m=el("video");m.src=v.url;m.controls=true;m.playsInline=true;
+  const ok=el("button","go","✅ Aprobar (es GTA 6)"),no=el("button","go alt","❌ Rechazar y borrar");
+  ok.onclick=async()=>{if(!(await sb.from("videos").update({approved:true}).eq("id",v.id)).error){v.approved=true;render();showPending()}};
+  no.onclick=()=>remove(v);
+  d.append(el("b","","@"+(profs[v.user_id]?.nick||"fan")+" · "+v.title),el("div","",v.tags),m,ok,no);return d}));
+ if(!list.length)$("pend").append(el("div","com","No hay nada pendiente."))}
+$("modb").onclick=async()=>{await load();showPending();open_("md")};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("slink").value);$("smsg").textContent="Enlace copiado ✅"}catch(e){$("slink").select()}};
+$("dl").onclick=async()=>{const r=await sb.storage.from("videos").download(sharing.path);if(r.error){$("smsg").textContent="No se pudo descargar.";return}
+ const a=el("a");a.href=URL.createObjectURL(r.data);a.download="viceclips-"+sharing.path.split("/")[1];a.click()};
+$("aform").onsubmit=async e=>{e.preventDefault();const up=e.submitter?.value==="up",cred={email:$("email").value.trim(),password:$("pass").value},m=$("amsg");m.textContent="Un momento…";
+ const r=up?await sb.auth.signUp(cred):await sb.auth.signInWithPassword(cred);
+ if(r.error){m.textContent=up?"No se pudo crear la cuenta.":"Correo o contraseña incorrectos.";return}
+ if(!r.data.session){m.textContent="Revisa tu correo para confirmar la cuenta.";return}
+ $("pass").value="";m.textContent="";close_();me=r.data.user;await load();if(!profs[me.id])openProfile(me.id)};
+$("out").onclick=async()=>{await sb.auth.signOut();location.reload()};
+CATS.forEach(c=>{const b=el("button",c===cat?"on":"",c);b.onclick=()=>{cat=c;[...$("cats").children].forEach(x=>x.classList.toggle("on",x===b));render();$("feed").scrollTop=0};$("cats").append(b);if(c!=="Para ti")$("cat").append(el("option","",c))});
+AVS.forEach(a=>{const b=el("button","",a);b.type="button";b.onclick=()=>pick(a);$("avs").append(b)});
+$("add").onclick=()=>{if(need())open_("up")};
+$("meb").onclick=()=>{if(me)openProfile(me.id);else{$("amsg").textContent="";open_("au")}};
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=close_);
+$("home").onclick=()=>{close_();$("feed").scrollTo({top:0,behavior:"smooth"})};
+$("snd").onclick=()=>{muted=!muted;$("snd").textContent=muted?"🔇 Sonido":"🔊 Sonido";document.querySelectorAll("#feed video").forEach(v=>v.muted=muted)};
+(async()=>{me=(await sb.auth.getSession()).data.session?.user||null;await load()})();
+</script>
+</body>
+</html>
