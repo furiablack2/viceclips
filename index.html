@@ -51,6 +51,7 @@ footer button{color:var(--mute);font-size:13px}
 .pic{width:92px;height:92px;flex:none;border-radius:50%;background:var(--panel);border:2px solid var(--pink);font-size:50px;display:flex;align-items:center;justify-content:center}
 .stats{display:flex;gap:30px;margin:10px 0}.stats b{display:block;font-size:19px}.stats span{color:var(--mute);font-size:13px}
 .act{width:100%;border-radius:24px;padding:11px;font-weight:700;background:var(--pink);color:#fff}.act.alt{background:var(--panel)}
+.ytl{display:block;text-align:center;margin-top:10px;padding:10px;border-radius:24px;background:#e62117;color:#fff;font-weight:700;text-decoration:none}
 .bio{margin:12px 0;overflow-wrap:anywhere}
 .tabs{display:flex;border-bottom:1px solid #ffffff22}.tabs button{flex:1;padding:10px;color:var(--mute)}.tabs button.on{color:var(--ink);border-bottom:2px solid var(--ink)}
 .cell{position:relative}.cell .thumb{display:block;width:100%}.del{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:#000c}
@@ -85,7 +86,8 @@ footer button{color:var(--mute);font-size:13px}
 <div id="pview"></div>
 <form id="pform" hidden><div class="av" id="avs"></div>
 <input id="nick" placeholder="Apodo (letras, números, _ o .)" pattern="[A-Za-z0-9_.]{3,24}" maxlength="24" required>
-<input id="bio" placeholder="Biografía" maxlength="120"><button class="go">Guardar perfil</button></form><div id="pmsg" class="msg"></div></div>
+<input id="bio" placeholder="Biografía" maxlength="120">
+<input id="yt" placeholder="Enlace de tu canal o vídeo de YouTube" maxlength="200" inputmode="url"><button class="go">Guardar perfil</button></form><div id="pmsg" class="msg"></div></div>
 <div class="sheet" id="cm"><h2>Comentarios<button data-x>✕</button></h2><div id="list"></div>
 <form id="cform"><input id="ctext" placeholder="Escribe un comentario" maxlength="200" required><button class="go">Enviar</button></form><div id="cmsg" class="msg"></div></div>
 <div class="sheet" id="sh"><h2>Compartir<button data-x>✕</button></h2><input id="slink" readonly aria-label="Enlace"><button class="go" id="copy">Copiar enlace</button><button class="go alt" id="dl">⬇ Descargar vídeo</button><button class="go alt" id="rm2" hidden>🗑️ Borrar vídeo</button><div id="smsg" class="msg"></div></div>
@@ -162,6 +164,8 @@ function renderComs(){
 $("cform").onsubmit=async e=>{e.preventDefault();if(!need())return;
  const r=await sb.from("comments").insert({video_id:current,body:$("ctext").value.trim()}).select().single();
  if(r.error){$("cmsg").textContent="No se pudo enviar.";return}coms.push(r.data);$("ctext").value="";renderComs();paint()};
+const YT=/^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\/[^\s"<>]+$/;
+function ytUrl(t){t=t.trim();if(!t)return"";if(t.startsWith("@"))return"https://youtube.com/"+t;return"https://"+t.replace(/^https?:\/\//i,"")}
 function pick(a){avatar=a;[...$("avs").children].forEach(b=>b.classList.toggle("on",b.textContent===a))}
 function showProfile(){
  const p=profs[shown],mine=shown===me?.id,box=$("pview");box.replaceChildren();
@@ -175,6 +179,7 @@ function showProfile(){
   const row={follower_id:me.id,following_id:shown},r=on?await sb.from("follows").delete().match(row):await sb.from("follows").insert(row);
   if(r.error)return;if(on)follows=follows.filter(f=>!(f.follower_id===me.id&&f.following_id===row.following_id));else follows.push(row);showProfile()};
  box.append(top,st,a,el("div","bio",p?.bio||""));
+ if(p?.yt&&YT.test(p.yt)){const l=el("a","ytl","▶ YouTube");l.href=p.yt;l.target="_blank";l.rel="noopener noreferrer nofollow";a.after(l)}
  const tabs=[["v","▦ Vídeos"],["l","♥ Le gustan"]];if(mine)tabs.push(["s","🔖 Guardados"]);
  const tb=el("div","tabs");tabs.forEach(([k,t])=>{const b=el("button",tab===k?"on":"",t);b.onclick=()=>{tab=k;showProfile()};tb.append(b)});
  const ids=(tab==="l"?likes.filter(l=>l.user_id===shown):saves).map(l=>l.video_id),list=tab==="v"?up:videos.filter(v=>ids.includes(v.id));
@@ -184,9 +189,10 @@ function showProfile(){
  box.append(tb,g);if(!list.length)box.append(el("div","empty","Aún no hay vídeos aquí."))}
 function openProfile(id){shown=id;tab="v";const mine=id===me?.id,p=profs[id];
  $("out").hidden=!mine;$("pform").hidden=!(mine&&!p);$("pmsg").textContent="";
- if(mine){$("nick").value=p?.nick||"";$("bio").value=p?.bio||"";pick(p?.av||"🌴")}
+ if(mine){$("nick").value=p?.nick||"";$("bio").value=p?.bio||"";$("yt").value=p?.yt||"";pick(p?.av||"🌴")}
  showProfile();open_("pr")}
-$("pform").onsubmit=async e=>{e.preventDefault();const row={id:me.id,nick:$("nick").value.trim(),bio:$("bio").value.trim(),av:avatar};
+$("pform").onsubmit=async e=>{e.preventDefault();const row={id:me.id,nick:$("nick").value.trim(),bio:$("bio").value.trim(),av:avatar,yt:ytUrl($("yt").value)};
+ if(row.yt&&!YT.test(row.yt)){$("pmsg").textContent="Pega un enlace de YouTube (o tu @usuario).";return}
  const r=await sb.from("profiles").upsert(row);
  if(r.error){$("pmsg").textContent=r.error.code==="23505"?"Ese apodo ya está en uso.":"No se pudo guardar.";return}
  profs[me.id]=row;$("pform").hidden=true;$("pmsg").textContent="Perfil guardado ✅";showProfile();paint()};
