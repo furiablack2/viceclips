@@ -82,7 +82,7 @@ footer button{color:var(--mute);font-size:13px}
 <input id="bio" placeholder="Biografía" maxlength="120"><button class="go">Guardar perfil</button></form><div id="pmsg" class="msg"></div></div>
 <div class="sheet" id="cm"><h2>Comentarios<button data-x>✕</button></h2><div id="list"></div>
 <form id="cform"><input id="ctext" placeholder="Escribe un comentario" maxlength="200" required><button class="go">Enviar</button></form><div id="cmsg" class="msg"></div></div>
-<div class="sheet" id="sh"><h2>Compartir<button data-x>✕</button></h2><input id="slink" readonly aria-label="Enlace"><button class="go" id="copy">Copiar enlace</button><button class="go alt" id="dl">⬇ Descargar vídeo</button><div id="smsg" class="msg"></div></div>
+<div class="sheet" id="sh"><h2>Compartir<button data-x>✕</button></h2><input id="slink" readonly aria-label="Enlace"><button class="go" id="copy">Copiar enlace</button><button class="go alt" id="dl">⬇ Descargar vídeo</button><button class="go alt" id="rm2" hidden>🗑️ Borrar vídeo</button><div id="smsg" class="msg"></div></div>
 <div class="sheet" id="md"><h2>Pendientes de revisar<button data-x>✕</button></h2><div id="pend"></div></div>
 <style>.msg{color:var(--orange);font-size:13px;margin-top:8px}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -127,7 +127,7 @@ function card(v){
  btn("like","❤️","Me gusta",()=>toggle("likes",v.id));
  btn("com","💬","Comentar",()=>{current=v.id;$("cmsg").textContent="";renderComs();open_("cm")});
  btn("save","🔖","Guardar",()=>toggle("saves",v.id));
- btn("shr","↗","Enviar",()=>{sharing=v;$("slink").value=location.origin+location.pathname+"#"+v.id;$("smsg").textContent="";open_("sh")});
+ btn("shr","↗","Enviar",()=>{sharing=v;$("slink").value=location.origin+location.pathname+"#"+v.id;$("smsg").textContent="";$("rm2").hidden=!(admin||v.user_id===me?.id);open_("sh")});
  btn("rm","🗑️","Borrar",()=>remove(v));
  c.append(m,i,s);io.observe(c);return c}
 function paint(){nodes.forEach((c,id)=>{const v=videos.find(x=>x.id===id),p=profs[v.user_id];
@@ -198,6 +198,7 @@ async function remove(v){
  const r=await sb.from("videos").delete().eq("id",v.id).select();
  if(r.error||!r.data.length){alert("No se pudo borrar el vídeo.");return}
  await sb.storage.from("videos").remove([v.path]);
+ if($("sh").classList.contains("open"))close_();
  videos=videos.filter(x=>x.id!==v.id);render();showPending();
  if($("pr").classList.contains("open"))showProfile()}
 function showPending(){const list=videos.filter(v=>!v.approved);
@@ -211,6 +212,7 @@ $("modb").onclick=async()=>{await load();showPending();open_("md")};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("slink").value);$("smsg").textContent="Enlace copiado ✅"}catch(e){$("slink").select()}};
 $("dl").onclick=async()=>{const r=await sb.storage.from("videos").download(sharing.path);if(r.error){$("smsg").textContent="No se pudo descargar.";return}
  const a=el("a");a.href=URL.createObjectURL(r.data);a.download="viceclips-"+sharing.path.split("/")[1];a.click()};
+$("rm2").onclick=()=>remove(sharing);
 $("aform").onsubmit=async e=>{e.preventDefault();const up=e.submitter?.value==="up",cred={email:$("email").value.trim(),password:$("pass").value},m=$("amsg");m.textContent="Un momento…";
  const r=up?await sb.auth.signUp(cred):await sb.auth.signInWithPassword(cred);
  if(r.error){m.textContent=up?"No se pudo crear la cuenta.":"Correo o contraseña incorrectos.";return}
